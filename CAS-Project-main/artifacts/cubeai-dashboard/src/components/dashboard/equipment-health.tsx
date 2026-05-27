@@ -30,11 +30,10 @@ const STATUS_STYLE: Record<string, { ring: string; dot: string; text: string }> 
 const circumference = 2 * Math.PI * 43;
 
 const slideVariants = {
-  enter:  (d: number) => ({ x: d > 0 ? 72 : -72, opacity: 0 }),
+  enter:  (d: number) => ({ x: d > 0 ? 80 : -80, opacity: 0 }),
   center: { x: 0, opacity: 1 },
-  exit:   (d: number) => ({ x: d > 0 ? -72 : 72, opacity: 0 }),
+  exit:   (d: number) => ({ x: d > 0 ? -80 : 80, opacity: 0 }),
 };
-const t = { duration: 0.26, ease: [0.32, 0.72, 0, 1] as [number, number, number, number] };
 
 export function EquipmentHealth() {
   const { machines, predictions } = usePredictions();
@@ -108,7 +107,26 @@ export function EquipmentHealth() {
   };
 
   return (
-    <DashCard className="min-h-[360px] p-6">
+    <DashCard className="relative group overflow-visible min-h-[380px] p-6 shadow-[0_10px_35px_-8px_rgba(15,23,42,0.06)] border border-slate-100/90 transition-all duration-300">
+      
+      {/* Side-mounted Floating Left Navigation Arrow */}
+      <button
+        onClick={() => navigate(-1)}
+        className="absolute -left-6 top-[60%] -translate-y-1/2 z-30 flex h-11 w-11 items-center justify-center rounded-full border border-slate-200/80 bg-white/95 text-slate-700 shadow-md backdrop-blur-sm transition-all duration-300 opacity-0 group-hover:opacity-100 translate-x-2 group-hover:translate-x-0 hover:scale-105 hover:border-blue-600 hover:bg-slate-900 hover:text-white focus:outline-none cursor-pointer"
+        aria-label="Previous machine"
+      >
+        <ArrowLeft className="h-5 w-5" />
+      </button>
+
+      {/* Side-mounted Floating Right Navigation Arrow */}
+      <button
+        onClick={() => navigate(1)}
+        className="absolute -right-6 top-[60%] -translate-y-1/2 z-30 flex h-11 w-11 items-center justify-center rounded-full border border-slate-200/80 bg-white/95 text-slate-700 shadow-md backdrop-blur-sm transition-all duration-300 opacity-0 group-hover:opacity-100 -translate-x-2 group-hover:translate-x-0 hover:scale-105 hover:border-blue-600 hover:bg-slate-900 hover:text-white focus:outline-none cursor-pointer"
+        aria-label="Next machine"
+      >
+        <ArrowRight className="h-5 w-5" />
+      </button>
+
       <DashCardHeader>
         <div className="min-w-0">
           <DashCardTitle>Equipment Health Snapshot</DashCardTitle>
@@ -120,7 +138,7 @@ export function EquipmentHealth() {
               initial="enter"
               animate="center"
               exit="exit"
-              transition={t}
+              transition={{ duration: 0.28, ease: "easeInOut" }}
               className="mt-0.5 truncate text-[11px] font-semibold text-slate-400"
             >
               {cfg.area} · {idx + 1} / {total}
@@ -132,184 +150,158 @@ export function EquipmentHealth() {
             <span className="inline-block h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
             Live
           </span>
-          <div className="flex gap-1">
-            <button
-              onClick={() => navigate(-1)}
-              className="grid h-8 w-8 place-items-center rounded-lg border border-slate-200 bg-white text-slate-600 shadow-sm transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700"
-              aria-label="Previous machine"
-            >
-              <ArrowLeft className="h-[15px] w-[15px]" />
-            </button>
-            <button
-              onClick={() => navigate(1)}
-              className="grid h-8 w-8 place-items-center rounded-lg border border-slate-200 bg-white text-slate-600 shadow-sm transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700"
-              aria-label="Next machine"
-            >
-              <ArrowRight className="h-[15px] w-[15px]" />
-            </button>
-          </div>
         </div>
       </DashCardHeader>
 
+      {/* Unified sliding carousel content */}
       <AnimatePresence mode="wait" custom={dir}>
-        <motion.h3
-          key={cfg.machineId + "-name"}
+        <motion.div
+          key={cfg.machineId}
           custom={dir}
           variants={slideVariants}
           initial="enter"
           animate="center"
           exit="exit"
-          transition={t}
-          className="mt-2 text-sm font-extrabold tracking-[-0.02em] text-slate-900"
+          transition={{ duration: 0.35, ease: [0.25, 1, 0.5, 1] }}
+          className="mt-3"
         >
-          {cfg.machineName}
-        </motion.h3>
-      </AnimatePresence>
+          <h3 className="text-sm font-extrabold tracking-[-0.02em] text-slate-900">
+            {cfg.machineName}
+          </h3>
 
-      <div className="mt-3 grid items-center gap-6 lg:grid-cols-[1.15fr_0.9fr]">
+          <div className="mt-4 grid items-center gap-6 lg:grid-cols-[1.15fr_0.9fr]">
+            
+            {/* Left side: image slider and dot controls */}
+            <div className="relative mx-auto flex w-full max-w-[493px] flex-col items-center">
+              <div className="relative flex h-[195px] w-full items-center justify-center sm:h-[222px]">
+                <div className="absolute inset-x-10 bottom-6 h-8 rounded-[50%] bg-slate-900/10 blur-xl" />
+                <motion.img
+                  src={imgSrc}
+                  alt={cfg.machineName}
+                  className="relative z-10 h-auto max-h-full w-full object-contain drop-shadow-[0_18px_24px_rgba(15,23,42,0.12)]"
+                  whileHover={{ y: -4, scale: 1.012 }}
+                  transition={{ type: "spring", stiffness: 220, damping: 22 }}
+                />
+              </div>
 
-        <AnimatePresence mode="wait" custom={dir}>
-          <motion.div
-            key={cfg.machineId + "-img"}
-            custom={dir}
-            variants={slideVariants}
-            initial="enter"
-            animate="center"
-            exit="exit"
-            transition={t}
-            className="relative mx-auto flex w-full max-w-[493px] flex-col items-center"
-          >
-            <div className="relative flex h-[195px] w-full items-center justify-center sm:h-[222px]">
-              <div className="absolute inset-x-10 bottom-6 h-8 rounded-[50%] bg-slate-900/10 blur-xl" />
-              <motion.img
-                src={imgSrc}
-                alt={cfg.machineName}
-                className="relative z-10 h-auto max-h-full w-full object-contain drop-shadow-[0_18px_24px_rgba(15,23,42,0.12)]"
-                whileHover={{ y: -4, scale: 1.012 }}
-                transition={{ type: "spring", stiffness: 220, damping: 22 }}
-              />
+              <div className="mt-3 flex items-center justify-between w-full px-1">
+                <div className="flex justify-center gap-1.5 flex-1">
+                  {MACHINE_CONFIGS.map((_, i) => (
+                    <button
+                      key={i}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        goTo(i);
+                      }}
+                      aria-label={`Machine ${i + 1}`}
+                      className={`h-1.5 rounded-full transition-all duration-300 ${
+                        i === idx
+                          ? "w-5 bg-blue-600"
+                          : "w-1.5 bg-slate-300 hover:bg-slate-400"
+                      }`}
+                    />
+                  ))}
+                </div>
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    fileRef.current?.click();
+                  }}
+                  className="ml-3 inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-600 shadow-sm transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 cursor-pointer"
+                  title="Change machine image"
+                >
+                  <Camera className="h-3.5 w-3.5" />
+                  Change Image
+                </button>
+              </div>
             </div>
 
-            <div className="mt-3 flex items-center justify-between w-full px-1">
-              <div className="flex justify-center gap-1.5 flex-1">
-                {MACHINE_CONFIGS.map((_, i) => (
-                  <button
-                    key={i}
-                    onClick={() => goTo(i)}
-                    aria-label={`Machine ${i + 1}`}
-                    className={`h-1.5 rounded-full transition-all duration-300 ${
-                      i === idx
-                        ? "w-5 bg-blue-600"
-                        : "w-1.5 bg-slate-300 hover:bg-slate-400"
-                    }`}
-                  />
+            {/* Right side: Overall health gauge & telemetry stats */}
+            <div className="space-y-4 border-l border-slate-100/80 pl-2 lg:pl-6">
+              <div className="flex items-center gap-5">
+                <div className="relative h-[108px] w-[108px] shrink-0">
+                  <svg className="-rotate-90" viewBox="0 0 110 110">
+                    <circle cx="55" cy="55" r="43" fill="none" stroke="#E5E7EB" strokeWidth="9" />
+                    <motion.circle
+                      cx="55" cy="55" r="43"
+                      fill="none"
+                      stroke={sc.ring}
+                      strokeLinecap="round"
+                      strokeWidth="9"
+                      animate={{ strokeDashoffset: circumference - (health / 100) * circumference }}
+                      transition={{ duration: 0.55, ease: "easeOut" }}
+                      strokeDasharray={circumference}
+                    />
+                  </svg>
+                  <div className="absolute inset-0 grid place-items-center text-center">
+                    <div>
+                      <motion.div
+                        key={health}
+                        initial={{ scale: 1.15 }}
+                        animate={{ scale: 1 }}
+                        className="text-[26px] font-extrabold tracking-[-0.04em] text-slate-950"
+                      >
+                        {health}
+                      </motion.div>
+                      <div className="-mt-1 text-xs font-semibold text-slate-500">/100</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-slate-700">Overall Health Score</p>
+                  <div className="mt-2 flex items-center gap-2.5">
+                    <span className={`h-3 w-3 shrink-0 rounded-full ${sc.dot}`} />
+                    <span className={`text-xl font-semibold ${sc.text}`}>{status}</span>
+                  </div>
+                  <div className="mt-2 flex items-center gap-2">
+                    <DashBadge tone={badgeTone} className="text-[10px]">RUL</DashBadge>
+                    <span className="text-sm font-bold text-slate-700">{rul.toFixed(1)} h</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-2.5">
+                {metrics.map((m) => (
+                  <div key={m.label} className="grid grid-cols-[1fr_auto_auto] items-center gap-4 text-sm">
+                    <div className="flex items-center gap-2.5 font-semibold text-slate-700">
+                      <m.Icon className="h-4 w-4 shrink-0 text-blue-600" />
+                      {m.label}
+                    </div>
+                    <motion.span
+                      key={m.value}
+                      initial={{ color: "#2563EB" }}
+                      animate={{ color: "#1e293b" }}
+                      transition={{ duration: 0.7 }}
+                      className="font-bold tabular-nums"
+                    >
+                      {m.value}
+                    </motion.span>
+                    {m.hasData ? (
+                      <DashBadge tone={m.tone} className="min-w-[72px] justify-center">
+                        {m.status}
+                      </DashBadge>
+                    ) : (
+                      <span className="min-w-[72px] text-center text-xs text-slate-400">N/A</span>
+                    )}
+                  </div>
                 ))}
               </div>
-              <button
-                onClick={() => fileRef.current?.click()}
-                className="ml-3 inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-600 shadow-sm transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700"
-                title="Change machine image"
+
+              <Link
+                href="/machines"
+                className="inline-flex h-10 min-w-[200px] items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-blue-700 shadow-sm transition hover:border-blue-200 hover:bg-blue-50"
               >
-                <Camera className="h-3.5 w-3.5" />
-                Change Image
-              </button>
+                View Machine Details
+                <ArrowRight className="h-4 w-4" />
+              </Link>
             </div>
 
-            <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={handleUpload} />
-          </motion.div>
-        </AnimatePresence>
+          </div>
+        </motion.div>
+      </AnimatePresence>
 
-        <AnimatePresence mode="wait" custom={dir}>
-          <motion.div
-            key={cfg.machineId + "-metrics"}
-            custom={dir}
-            variants={slideVariants}
-            initial="enter"
-            animate="center"
-            exit="exit"
-            transition={t}
-            className="space-y-4"
-          >
-            <div className="flex items-center gap-5">
-              <div className="relative h-[108px] w-[108px] shrink-0">
-                <svg className="-rotate-90" viewBox="0 0 110 110">
-                  <circle cx="55" cy="55" r="43" fill="none" stroke="#E5E7EB" strokeWidth="9" />
-                  <motion.circle
-                    cx="55" cy="55" r="43"
-                    fill="none"
-                    stroke={sc.ring}
-                    strokeLinecap="round"
-                    strokeWidth="9"
-                    animate={{ strokeDashoffset: circumference - (health / 100) * circumference }}
-                    transition={{ duration: 0.55, ease: "easeOut" }}
-                    strokeDasharray={circumference}
-                  />
-                </svg>
-                <div className="absolute inset-0 grid place-items-center text-center">
-                  <div>
-                    <motion.div
-                      key={health}
-                      initial={{ scale: 1.15 }}
-                      animate={{ scale: 1 }}
-                      className="text-[26px] font-extrabold tracking-[-0.04em] text-slate-950"
-                    >
-                      {health}
-                    </motion.div>
-                    <div className="-mt-1 text-xs font-semibold text-slate-500">/100</div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="min-w-0">
-                <p className="text-sm font-semibold text-slate-700">Overall Health Score</p>
-                <div className="mt-2 flex items-center gap-2.5">
-                  <span className={`h-3 w-3 shrink-0 rounded-full ${sc.dot}`} />
-                  <span className={`text-xl font-semibold ${sc.text}`}>{status}</span>
-                </div>
-                <div className="mt-2 flex items-center gap-2">
-                  <DashBadge tone={badgeTone} className="text-[10px]">RUL</DashBadge>
-                  <span className="text-sm font-bold text-slate-700">{rul.toFixed(1)} h</span>
-                </div>
-              </div>
-            </div>
-
-            <div className="space-y-2.5">
-              {metrics.map((m) => (
-                <div key={m.label} className="grid grid-cols-[1fr_auto_auto] items-center gap-4 text-sm">
-                  <div className="flex items-center gap-2.5 font-semibold text-slate-700">
-                    <m.Icon className="h-4 w-4 shrink-0 text-blue-600" />
-                    {m.label}
-                  </div>
-                  <motion.span
-                    key={m.value}
-                    initial={{ color: "#2563EB" }}
-                    animate={{ color: "#1e293b" }}
-                    transition={{ duration: 0.7 }}
-                    className="font-bold tabular-nums"
-                  >
-                    {m.value}
-                  </motion.span>
-                  {m.hasData ? (
-                    <DashBadge tone={m.tone} className="min-w-[72px] justify-center">
-                      {m.status}
-                    </DashBadge>
-                  ) : (
-                    <span className="min-w-[72px] text-center text-xs text-slate-400">N/A</span>
-                  )}
-                </div>
-              ))}
-            </div>
-
-            <Link
-              href="/machines"
-              className="inline-flex h-10 min-w-[200px] items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-blue-700 shadow-sm transition hover:border-blue-200 hover:bg-blue-50"
-            >
-              View Machine Details
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-          </motion.div>
-        </AnimatePresence>
-      </div>
+      <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={handleUpload} />
     </DashCard>
   );
 }
